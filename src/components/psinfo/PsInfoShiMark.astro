@@ -23,15 +23,26 @@ import { epicMarkAttrs } from '../../data/epics/index';
 interface Props {
   /** Jira key of the story that adds this mark here; marks it for the epic preview. */
   epicStory?: string;
+  /** false: the mark only opens its popover (a button, no navigation); the
+   *  popover's own link is the way through. Kenna, 2026-12-04, for the
+   *  Vital Signs landing table: "I personally prefer not clickable". */
+  linked?: boolean;
 }
-const { epicStory } = Astro.props;
+const { epicStory, linked = true } = Astro.props;
 const epicAttrs = epicStory ? epicMarkAttrs(epicStory, `${SHI_MARK_LABEL} mark`) : {};
 ---
 <esa-popover class="shimark" trigger="hover" position="bottom" offset="4" has-arrow="false" label={SHI_MARK_LABEL} {...epicAttrs}>
-  <a class="shimark__btn typography-label-sm-strong" href={withBase(shiRoutes.landing)}>
-    <img class="shimark__icon" src={withBase(SHI_ICON.src)} alt="" width={SHI_ICON.width} height={SHI_ICON.height} />
-    <span class="shimark__label">{SHI_MARK_LABEL}</span>
-  </a>
+  {linked ? (
+    <a class="shimark__btn typography-label-sm-strong" href={withBase(shiRoutes.landing)}>
+      <img class="shimark__icon" src={withBase(SHI_ICON.src)} alt="" width={SHI_ICON.width} height={SHI_ICON.height} />
+      <span class="shimark__label">{SHI_MARK_LABEL}</span>
+    </a>
+  ) : (
+    <button type="button" class="shimark__btn shimark__btn--static typography-label-sm-strong">
+      <img class="shimark__icon" src={withBase(SHI_ICON.src)} alt="" width={SHI_ICON.width} height={SHI_ICON.height} />
+      <span class="shimark__label">{SHI_MARK_LABEL}</span>
+    </button>
+  )}
   <div slot="content" class="shimark__tip typography-body-md">
     <p class="shimark__def">{SHI_DEFINITION}</p>
     <a class="shimark__link" href={withBase(shiRoutes.landing)}>About Salmon Habitat Indicators</a>
@@ -58,7 +69,7 @@ const epicAttrs = epicStory ? epicMarkAttrs(epicStory, `${SHI_MARK_LABEL} mark`)
   }, true);
 
   document.querySelectorAll<Popover>('esa-popover.shimark').forEach((pop) => {
-    const btn = pop.querySelector<HTMLAnchorElement>(':scope > a');
+    const btn = pop.querySelector<HTMLElement>(':scope > a, :scope > button');
     if (!btn) return;
     btn.addEventListener('focusin', (e) => { if (closing) e.stopPropagation(); });
 
@@ -96,6 +107,9 @@ const epicAttrs = epicStory ? epicMarkAttrs(epicStory, `${SHI_MARK_LABEL} mark`)
     text-align: start; text-decoration: none;
   }
   .shimark__btn:hover .shimark__label { text-decoration: underline; text-underline-offset: 3px; }
+  /* Not a link: no underline, no pointer; the popover carries the link. */
+  .shimark__btn--static { cursor: default; }
+  .shimark__btn--static:hover .shimark__label { text-decoration: none; }
   .shimark__btn:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
   .shimark__icon { flex: none; width: 1.5rem; height: 1.5rem; }
   /* A set width, not --popover-max-width: the panel's min-width: max-content

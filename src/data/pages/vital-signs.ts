@@ -24,6 +24,7 @@
 // Represented here as a name+link grid (no logo images downloaded — the
 // contract leaves this an implementor's choice); org #10's trailing space in
 // the source alt text is trimmed, wording otherwise untouched.
+import type { AboutBlock } from './about';
 
 export const PAGE_TITLE = 'Vital Signs';
 
@@ -73,6 +74,35 @@ export const INTRO_PARAGRAPHS: IntroParagraph[] = [
         text: 'Whether you are a partner in the recovery effort for Puget Sound, a member of the media, a legislative staff, a program manager, scientist or student, this website is designed for people with a range of familiarity with Puget Sound issues.',
       },
     ],
+  },
+];
+
+/** "About the Vital Signs" section of the landing page (Kenna, 2026-12-04:
+ *  heading plus a large text box, PSP writes the copy). Stand-in until then:
+ *  the opening two paragraphs of the live About page, verbatim
+ *  (vitalsigns.pugetsoundinfo.wa.gov/About, read 2026-12-07). */
+export const ABOUT_THE_VITAL_SIGNS: AboutBlock[] = [
+  {
+    type: 'paragraph',
+    paragraph: {
+      segments: [
+        {
+          type: 'text',
+          text: 'The Puget Sound Partnership uses a system of Indicators to understand the region’s progress towards recovery goals. Indicators are one or more metrics that we track consistently over time with repeatable methods. Indicators typically have a desirable or undesirable state and tell us about a key dynamic of interest. Together, our indicators tell the story of short-, medium-, and long-term changes in human activities and ecosystem conditions in the Puget Sound.',
+        },
+      ],
+    },
+  },
+  {
+    type: 'paragraph',
+    paragraph: {
+      segments: [
+        {
+          type: 'text',
+          text: 'Vital Sign Indicators track the status and trends of ecosystem conditions. Vital Signs represent the components of the ecosystem important to the Puget Sound recovery community like streams, birds, and cultural wellbeing. Each Vital Sign, in turn, is measured with one or more indicators. While the indicators measure ecosystem conditions and how conditions are changing, targets help to articulate the desired future condition, particularly in 30 to 50 years from now.',
+        },
+      ],
+    },
   },
 ];
 

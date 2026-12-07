@@ -46,10 +46,19 @@ interface Props {
   statusFilterable?: boolean;
   /** "Download Indicators" link, right-aligned in the toolbar as on prod. */
   downloadHref?: string;
+  /** 'landing': the Vital Signs landing page's table (Kenna, 2026-12-04):
+   *  each goal its own box outlined in the goal's color, rows as tight as the
+   *  live ViewAll table, the progress column named "Trend", the × an orange
+   *  Clear Filters button that clears search and status filter both, and SHI
+   *  marks that open their popover without navigating. Pair with
+   *  colorCoded={false} so every link reads blue, as on the live table. */
+  variant?: 'default' | 'landing';
 }
-const { goals = [], vitalSigns, frameHueVar, colorCoded = false, expandedLevels = 1, treeId = 'vstree', salmonMarked = [], shiMarkStory, statusFilterable = false, downloadHref } = Astro.props;
+const { goals = [], vitalSigns, frameHueVar, colorCoded = false, expandedLevels = 1, treeId = 'vstree', salmonMarked = [], shiMarkStory, statusFilterable = false, downloadHref, variant = 'default' } = Astro.props;
+const landing = variant === 'landing';
+const progressHeading = landing ? 'Trend' : 'Indicator Progress';
 const STATUS_PILLS: { key: 'progress' | 'target'; label: string; value: string }[] = [
-  ...(['Getting Better', 'Mixed Results', 'No Trend', 'Getting Worse', 'Limited Data'] as const).map((value) => ({ key: 'progress' as const, label: 'Indicator Progress', value })),
+  ...(['Getting Better', 'Mixed Results', 'No Trend', 'Getting Worse', 'Limited Data'] as const).map((value) => ({ key: 'progress' as const, label: progressHeading, value })),
   ...(['Near Or At Target', 'Below Target'] as const).map((value) => ({ key: 'target' as const, label: 'Target Status', value })),
 ];
 const indHref = (h: string) => (isExternalHref(h) ? h : withBase(h));
@@ -87,7 +96,7 @@ const searchText = (ind: { name: string; href: string }) =>
   salmonMarked.includes(ind.href) ? `${ind.name.toLowerCase()} ${SHI_SEARCH_TERMS}` : ind.name.toLowerCase();
 
 ---
-<div class="vstree" id={treeId} style={`--frame: var(${frameHueVar ?? '--ps-info-blue-800'})`}>
+<div class:list={['vstree', landing && 'vstree--landing']} id={treeId} style={`--frame: var(${frameHueVar ?? '--ps-info-blue-800'})`}>
   <div class="vstree__toolbar">
     <button type="button" class="vstree__lvlbtn" data-tree-expand>Expand Level</button>
     <button type="button" class="vstree__lvlbtn" data-tree-collapse>Collapse Level</button>
@@ -95,7 +104,7 @@ const searchText = (ind: { name: string; href: string }) =>
       <span class="sr-only">Search the indicator tree</span>
       <input class="vstree__search" type="search" placeholder="Search..." data-tree-search />
     </label>
-    <button type="button" class="vstree__clear" data-tree-clear aria-label="Clear search">×</button>
+    <button type="button" class="vstree__clear" data-tree-clear data-clear-all={landing ? '' : undefined} aria-label={landing ? 'Clear filters' : 'Clear search'}>×</button>
     {statusFilterable && STATUS_PILLS.map((p) => (
       <span class="vstree__pill" data-tree-pill={`${p.key}|${p.value}`} hidden>
         <EsaFilterPills filters={[{ name: p.key, label: p.label, value: p.value, displayValue: p.value }]} />
@@ -115,7 +124,7 @@ const searchText = (ind: { name: string; href: string }) =>
       {!vitalSigns && <>Goal <EsaIcon name="chevron-right" size="xs" paths='<path d="m9 18 6-6-6-6"/>' /> </>}
       Vital Sign <EsaIcon name="chevron-right" size="xs" paths='<path d="m9 18 6-6-6-6"/>' /> Indicator
     </span>
-    <span class="vstree__head-col">Indicator Progress</span>
+    <span class="vstree__head-col">{progressHeading}</span>
     <span class="vstree__head-col">Target Status</span>
   </div>
 
@@ -164,7 +173,7 @@ const searchText = (ind: { name: string; href: string }) =>
 
   {!vitalSigns && <ul class="vstree__l0" role="list">
     {goals.map((goal) => (
-      <li class="vstree__goal" data-tree-row data-level="0" data-text={goal.name.toLowerCase()}>
+      <li class="vstree__goal" data-tree-row data-level="0" data-text={goal.name.toLowerCase()} style={landing ? `--goal: var(${goal.hueVar})` : undefined}>
         <div class="vstree__row">
           <button
             type="button"
@@ -217,7 +226,7 @@ const searchText = (ind: { name: string; href: string }) =>
                     <div class="vstree__row vstree__row--ind">
                       <span class="vstree__name">
                         <a class="vstree__link vstree__link--ind" href={indHref(ind.href)} {...(isExternalHref(ind.href) ? { target: '_blank', rel: 'noopener' } : {})}>{ind.name}</a>
-                        {salmonMarked.includes(ind.href) && <PsInfoShiMark epicStory={shiMarkStory} />}
+                        {salmonMarked.includes(ind.href) && <PsInfoShiMark epicStory={shiMarkStory} linked={!landing} />}
                       </span>
                       <span class="vstree__cell">
                         <img src={withBase(`/photos/vital-signs/icons/${PROGRESS_ICON[ind.progress]}`)} alt={progressAlt(ind.progress)} width="64" height="64" loading="lazy" />
@@ -358,7 +367,11 @@ const searchText = (ind: { name: string; href: string }) =>
       }
       applyFilter(search.value);
     });
-    tree.querySelector('[data-tree-clear]')?.addEventListener('click', () => {
+    tree.querySelector('[data-tree-clear]')?.addEventListener('click', (e) => {
+      // Landing variant: × is Clear Filters, so it drops a roll-up status filter too.
+      if ((e.currentTarget as HTMLElement).hasAttribute('data-clear-all') && pills.some((p) => !p.hidden)) {
+        document.dispatchEvent(new CustomEvent('psinfo:vs-status', { detail: { treeId: tree.id, key: null, value: null } }));
+      }
       if (search) { search.value = ''; applyFilter(''); search.focus(); }
     });
   });
@@ -465,6 +478,28 @@ const searchText = (ind: { name: string; href: string }) =>
   .vstree__cell { display: flex; justify-content: center; }
   .vstree__name { display: flex; flex-direction: column; align-items: flex-start; gap: var(--spacing-150); }
   .vstree__cell img { width: 64px; height: 64px; }
+
+  /* ── variant="landing" ────────────────────────────────────────────────
+     Measured on the live ViewAll table (2026-12-07): goal and vital sign
+     rows 32px, each goal its own box outlined in its goal color with a gap
+     between, every link blue. The × takes the search field's focus orange. */
+  .vstree--landing .vstree__clear {
+    width: 36px; height: 36px;
+    background: var(--ps-info-orange-600); color: var(--color-surface);
+    font-size: 1.25rem;
+  }
+  .vstree--landing .vstree__clear:hover { background: var(--ps-info-orange-700); }
+  .vstree--landing .vstree__head { border-radius: var(--radius-100); }
+  .vstree--landing .vstree__l0 {
+    display: flex; flex-direction: column; gap: var(--spacing-200);
+    border: 0; background: none;
+  }
+  .vstree--landing .vstree__goal {
+    border: 2px solid var(--goal); border-radius: var(--radius-100);
+    background: var(--color-surface); overflow: hidden;
+  }
+  .vstree--landing .vstree__row { padding-block: var(--spacing-100); gap: var(--spacing-200); }
+  .vstree--landing .vstree__toggle { width: 24px; height: 24px; }
 
   @media (max-width: 720px) {
     .vstree__head { grid-template-columns: 1fr 72px 72px; }

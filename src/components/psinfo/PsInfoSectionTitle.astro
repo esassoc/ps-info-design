@@ -7,12 +7,14 @@ interface Props {
   note?: string;
   /** lg = landing-page section scale; md = in-page module scale. */
   size?: 'md' | 'lg';
+  /** id on the h2, for a section's aria-labelledby. */
+  id?: string;
 }
-const { title, count, note, size = 'md' } = Astro.props;
+const { title, count, note, size = 'md', id } = Astro.props;
 ---
 <div class:list={['secttl', size === 'lg' && 'secttl--lg']}>
   <div class="secttl__row">
-    <h2 class="secttl__title">{title}</h2>
+    <h2 class="secttl__title" id={id}>{title}</h2>
     {count != null && <span class="secttl__count">{count}</span>}
   </div>
   {note && <p class="secttl__note">{note}</p>}

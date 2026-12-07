@@ -11,12 +11,18 @@
 interface Props {
   /** Accessible name for the overview region. */
   label?: string;
+  /** Which column leads when stacked (and in DOM order). 'main-first': the
+   *  graphic leads on phones (Kenna, 2026-12-04: "stack the square first"). */
+  stack?: 'rail-first' | 'main-first';
+  /** Rail stretches to the main column's height, so a boxed rail matches the wheel. */
+  matchHeight?: boolean;
 }
-const { label = 'Vital Signs overview' } = Astro.props;
+const { label = 'Vital Signs overview', stack = 'rail-first', matchHeight = false } = Astro.props;
 ---
-<section class="vshome" aria-label={label}>
-  <div class="vshome__rail"><slot name="rail" /></div>
+<section class:list={['vshome', matchHeight && 'vshome--match']} aria-label={label}>
+  {stack === 'rail-first' && <div class="vshome__rail"><slot name="rail" /></div>}
   <div class="vshome__main"><slot /></div>
+  {stack === 'main-first' && <div class="vshome__rail"><slot name="rail" /></div>}
 </section>
 
 <style>
@@ -30,9 +36,15 @@ const { label = 'Vital Signs overview' } = Astro.props;
   .vshome__main { grid-area: main; min-width: 0; }
   .vshome__rail { grid-area: rail; display: flex; flex-direction: column; gap: var(--spacing-600); min-width: 0; }
 
+  .vshome--match { align-items: stretch; }
+  /* A boxed rail fills the column, so its box is as tall as the wheel. */
+  .vshome--match .vshome__rail > :global(*) { flex: 1; }
+
   @media (max-width: 960px) {
-    /* Stacked, the summary leads (it is first in the DOM too, so reading and
-       focus order match): the unrolled wheel is a long list of tiles. */
-    .vshome { grid-template-columns: minmax(0, 1fr); grid-template-areas: "rail" "main"; gap: var(--spacing-600); }
+    /* Stacked in DOM order, so reading, focus and visual order match: the
+       rail leads by default (the unrolled wheel is a long list of tiles);
+       stack="main-first" puts the graphic first. */
+    .vshome { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; gap: var(--spacing-600); }
+    .vshome__main, .vshome__rail { grid-area: auto; }
   }
 </style>

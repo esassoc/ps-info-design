@@ -1,0 +1,82 @@
+---
+// Vital Signs landing page, revised from Kenna's compiled feedback (DELTA-912,
+// 2026-12-04, with Laura). Direction A (the wheel) is the base; the map page
+// is gone from this one. Top to bottom: the page title, the wheel large in a
+// left column with a text box its height on the right (wheel first on
+// phones), All Indicators (the trend and target roll-up in two columns, then
+// the tree in its landing variant), About the Vital Signs, Contributing
+// Partners (Vital Signs partners only, each to its own site).
+// No location trail: "About the Vital Signs > All Indicators" implied a path
+// that does not exist.
+import PsInfoVsProdChrome from '../../../layouts/PsInfoVsProdChrome.astro';
+import EsaPageHeader from '@esa/ecology/esa-page-header.astro';
+import EsaCard from '@esa/ecology/esa-card.astro';
+import PsInfoVsHomeOverview from '../../../components/psinfo/PsInfoVsHomeOverview.astro';
+import PsInfoVsWheel from '../../../components/psinfo/PsInfoVsWheel.astro';
+import PsInfoVitalSignsIntro from '../../../components/psinfo/PsInfoVitalSignsIntro.astro';
+import PsInfoVsRollup from '../../../components/psinfo/PsInfoVsRollup.astro';
+import PsInfoSectionTitle from '../../../components/psinfo/PsInfoSectionTitle.astro';
+import PsInfoVsFancyTree from '../../../components/psinfo/PsInfoVsFancyTree.astro';
+import PsInfoAboutNarrative from '../../../components/psinfo/PsInfoAboutNarrative.astro';
+import PsInfoVsPartners from '../../../components/psinfo/PsInfoVsPartners.astro';
+import PsInfoEpicMark from '../../../components/psinfo/PsInfoEpicMark.astro';
+import { GOALS, VITAL_SIGNS_SITE } from '../../../data/pages/goals';
+import { ESPANOL_LINK, INTRO_PARAGRAPHS, ABOUT_THE_VITAL_SIGNS } from '../../../data/pages/vital-signs';
+import { VITAL_SIGNS_PARTNER_LOGOS } from '../../../data/pages/vital-signs-module';
+import { SHI_GOALS, SHI_MARKED_HREFS } from '../../../data/pages/salmon-habitat-indicators';
+
+const TREE_ID = 'tree-landing';
+---
+<!-- manifest:
+  layout: PsInfoVsProdChrome (no trail) > stack(2xl) spine
+  sections:
+    - page title                -> esa-page-header (prominence display, h1)
+    - wheel + text box          -> psinfo-vs-home-overview (stack main-first, matchHeight; main: psinfo-vs-wheel; rail: esa-card > psinfo-vital-signs-intro)
+    - all indicators heading    -> psinfo-section-title
+    - trend + target roll-up    -> psinfo-vs-rollup (layout columns)
+    - all indicators tree       -> psinfo-vs-fancy-tree (variant landing, statusFilterable, SHI marks)
+    - about the vital signs     -> psinfo-section-title + psinfo-about-narrative
+    - contributing partners     -> psinfo-vs-partners (Vital Signs partners only)
+-->
+<PsInfoVsProdChrome title="Vital Sign Indicators">
+  <div class="stack" data-gap="2xl">
+    <div class="stack" data-gap="lg">
+      <EsaPageHeader title="Vital Sign Indicators" prominence="display" as="div" />
+
+      <PsInfoVsHomeOverview label="Vital Signs" stack="main-first" matchHeight={true}>
+        <PsInfoEpicMark story="DELTA-912" label="Wheel beside the text box">
+          <PsInfoVsWheel size="compact" />
+        </PsInfoEpicMark>
+        <EsaCard slot="rail" variant="outlined" padding="spacious">
+          <PsInfoVitalSignsIntro espanolLink={ESPANOL_LINK} paragraphs={INTRO_PARAGRAPHS} />
+        </EsaCard>
+      </PsInfoVsHomeOverview>
+    </div>
+
+    <section class="stack" data-gap="lg" aria-labelledby="all-indicators">
+      <PsInfoSectionTitle title="All Indicators" size="lg" id="all-indicators" />
+      <PsInfoEpicMark story="DELTA-912" label="Trend and target roll-up">
+        <PsInfoVsRollup goals={GOALS} treeId={TREE_ID} layout="columns" />
+      </PsInfoEpicMark>
+      <PsInfoEpicMark story="DELTA-912" label="All Indicators with status filter">
+        <PsInfoVsFancyTree
+          goals={SHI_GOALS}
+          colorCoded={false}
+          expandedLevels={1}
+          treeId={TREE_ID}
+          salmonMarked={SHI_MARKED_HREFS}
+          statusFilterable={true}
+          variant="landing"
+          downloadHref={`${VITAL_SIGNS_SITE}/VitalSignIndicator/ViewAll`}
+        />
+      </PsInfoEpicMark>
+    </section>
+
+    <section class="stack" data-gap="md" aria-labelledby="about-vital-signs">
+      <PsInfoSectionTitle title="About the Vital Signs" size="lg" id="about-vital-signs" />
+      <PsInfoAboutNarrative blocks={ABOUT_THE_VITAL_SIGNS} />
+    </section>
+
+    <PsInfoVsPartners linkTo="website" partners={VITAL_SIGNS_PARTNER_LOGOS} />
+  </div>
+</PsInfoVsProdChrome>

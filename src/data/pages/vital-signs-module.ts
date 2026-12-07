@@ -19,6 +19,7 @@
 // other Vital Sign links out to its live VitalSign/Detail page.
 
 import { CONTRIBUTING_PARTNERS } from './vital-signs';
+import { TOPIC2 } from './progress-indicators';
 
 export const VS_SITE = 'https://vitalsigns.pugetsoundinfo.wa.gov';
 
@@ -187,3 +188,11 @@ export const PARTNER_LOGOS: PartnerLogo[] = CONTRIBUTING_PARTNERS.map((p, i) => 
   website: p.website,
   image: `/photos/vital-signs/partners/p${String(i + 1).padStart(2, '0')}.png`,
 }));
+
+// Kenna (2026-12-04): only Vital Signs contributing partners on the Vital
+// Signs landing page, not Progress Indicator ones. The org list carries no
+// VS/PI field, so this drops the organizations that are the Progress
+// Indicator topic page's own contributing partners (TOPIC2.partners). The
+// authoritative split is PS Info's org-to-indicator data; a stand-in.
+const PI_PARTNER_HREFS = new Set(TOPIC2.partners.map((p) => p.href));
+export const VITAL_SIGNS_PARTNER_LOGOS: PartnerLogo[] = PARTNER_LOGOS.filter((p) => !PI_PARTNER_HREFS.has(p.href));

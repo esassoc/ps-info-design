@@ -1,11 +1,16 @@
 ---
-// PsInfoVsRollup — the roll-up of Vital Sign Indicator progress and target
-// status for the Vital Signs home page (DELTA-912). Two groups, named for the
-// All Indicators tree's own columns: Indicator Progress and Target Status.
+// PsInfoVsRollup — the roll-up of Vital Sign Indicator trend and target
+// status for the Vital Signs home page (DELTA-912). Two groups: Indicator
+// Trend and Target Status (Kenna, 2026-12-04: "Trend", not "Progress").
 // Each is one proportional bar in the source icons' colours, then one row per
 // status with its count. Counts are derived from the goals passed in, never
 // typed. Each row is a toggle: pressing it filters the All Indicators tree
 // (psinfo-vs-fancy-tree with the same treeId) to those indicators.
+// Hovering a bar segment names it with its count (esa-tooltip, "6 Getting
+// Better"); hovering or focusing a trend row shows the trend's definition
+// (esa-popover in hover mode, also wired to the row as aria-describedby).
+// layout="columns" sets the two groups side by side, Trend left, for a
+// full-width placement above the tree.
 //
 // Wiring: a document event `psinfo:vs-status` with detail
 // { treeId, key: 'progress' | 'target', value: string | null }. The roll-up
@@ -20,17 +25,21 @@ interface Props {
   goals: GoalDetail[];
   /** id of the psinfo-vs-fancy-tree this roll-up filters. */
   treeId: string;
+  /** 'stack' (a side rail) or 'columns' (full width: Trend left, Target Status right). */
+  layout?: 'stack' | 'columns';
 }
-const { goals, treeId } = Astro.props;
+const { goals, treeId, layout = 'stack' } = Astro.props;
 
-const PROGRESS: { label: ProgressLabel; color: string }[] = [
-  { label: 'Getting Better', color: 'var(--ps-info-progress-better)' },
-  { label: 'Mixed Results', color: 'var(--ps-info-progress-mixed)' },
-  { label: 'No Trend', color: 'var(--ps-info-progress-notrend)' },
-  { label: 'Getting Worse', color: 'var(--ps-info-progress-worse)' },
-  { label: 'Limited Data', color: 'var(--ps-info-progress-limited)' },
+// Trend definitions are placeholders: PSP sends new trend names and
+// definitions in January 2027 (Kenna, 2026-12-04).
+const PROGRESS: { label: ProgressLabel; color: string; definition: string }[] = [
+  { label: 'Getting Better', color: 'var(--ps-info-progress-better)', definition: 'Indicator values show a statistically significant change toward the desired condition over the reporting period.' },
+  { label: 'Mixed Results', color: 'var(--ps-info-progress-mixed)', definition: 'Some measures for this indicator are improving and others are declining, so no single direction holds.' },
+  { label: 'No Trend', color: 'var(--ps-info-progress-notrend)', definition: 'Indicator values show no statistically significant change over the reporting period.' },
+  { label: 'Getting Worse', color: 'var(--ps-info-progress-worse)', definition: 'Indicator values show a statistically significant change away from the desired condition over the reporting period.' },
+  { label: 'Limited Data', color: 'var(--ps-info-progress-limited)', definition: 'Too few data points have been collected to evaluate a trend for this indicator.' },
 ];
-const TARGET: { label: TargetStatusLabel; color: string }[] = [
+const TARGET: { label: TargetStatusLabel; color: string; definition?: string }[] = [
   { label: 'Near Or At Target', color: 'var(--ps-info-target-near)' },
   { label: 'Below Target', color: 'var(--ps-info-target-below)' },
 ];
@@ -50,7 +59,7 @@ const targetCounts = tally((i) => i.targetStatus);
 const groups = [
   {
     key: 'progress',
-    title: 'Indicator Progress',
+    title: 'Indicator Trend',
     rows: PROGRESS.map((r) => ({ ...r, count: progressCounts[r.label] ?? 0 })),
   },
   {
@@ -60,8 +69,9 @@ const groups = [
   },
 ];
 const headingId = (key: string) => `${treeId}-rollup-${key}`;
+const defId = (key: string, label: string) => `${treeId}-def-${key}-${label}`.toLowerCase().replace(/[^a-z0-9-]+/g, '-');
 ---
-<div class="rollup" data-rollup-for={treeId}>
+<div class:list={['rollup', layout === 'columns' && 'rollup--columns']} data-rollup-for={treeId}>
   {groups.map((g) => {
     const total = g.rows.reduce((n, r) => n + r.count, 0);
     return (
@@ -70,18 +80,21 @@ const headingId = (key: string) => `${treeId}-rollup-${key}`;
           {g.title}
           <span class="rollup__total">{total} indicators</span>
         </h2>
-        <div class="rollup__bar" aria-hidden="true">
+        <div class="rollup__bar" aria-hidden="true" style={`--segs:${g.rows.filter((r) => r.count > 0).length}`}>
           {g.rows.filter((r) => r.count > 0).map((r) => (
-            <span class="rollup__seg" style={`flex-grow:${r.count};background:${r.color}`}></span>
+            <esa-tooltip class="rollup__seg" text={`${r.count} ${r.label}`} position="above" delay="0">
+              <span class="rollup__segfill" style={`background:${r.color};--share:${r.count / total}`}></span>
+            </esa-tooltip>
           ))}
         </div>
         <ul class="rollup__rows" role="list">
-          {g.rows.map((r) => (
-            <li>
+          {g.rows.map((r) => {
+            const button = (
               <button
                 type="button"
                 class="rollup__row"
                 aria-pressed="false"
+                aria-describedby={r.definition ? defId(g.key, r.label) : undefined}
                 data-rollup-key={g.key}
                 data-rollup-value={r.label}
                 disabled={r.count === 0}
@@ -90,8 +103,18 @@ const headingId = (key: string) => `${treeId}-rollup-${key}`;
                 <span class="rollup__label">{r.label}</span>
                 <span class="rollup__count">{r.count}</span>
               </button>
-            </li>
-          ))}
+            );
+            return (
+              <li>
+                {r.definition ? (
+                  <esa-popover class="rollup__def" trigger="hover" position="bottom" offset="4" has-arrow="false">
+                    {button}
+                    <div slot="content" class="rollup__deftext typography-body-md" id={defId(g.key, r.label)}>{r.definition}</div>
+                  </esa-popover>
+                ) : button}
+              </li>
+            );
+          })}
         </ul>
       </section>
     );
@@ -99,6 +122,9 @@ const headingId = (key: string) => `${treeId}-rollup-${key}`;
 </div>
 
 <script>
+  import '@esa/ecology/esa-tooltip';
+  import '@esa/ecology/esa-popover';
+
   type StatusDetail = { treeId: string; key: 'progress' | 'target'; value: string | null };
 
   document.querySelectorAll<HTMLElement>('[data-rollup-for]').forEach((root) => {
@@ -148,24 +174,51 @@ const headingId = (key: string) => `${treeId}-rollup-${key}`;
     color: var(--color-text-secondary); font-variant-numeric: tabular-nums;
   }
 
-  .rollup__bar {
-    display: flex; gap: 2px; height: 0.75rem;
-    border-radius: var(--radius-100); overflow: hidden;
+  .rollup--columns {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-800); align-items: start;
   }
-  .rollup__seg { flex-basis: 0; min-width: 4px; }
+  @media (max-width: 720px) {
+    .rollup--columns { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-600); }
+  }
+
+  /* Taller than the rail version's 0.75rem (Kenna, 2026-12-04). No overflow
+     clip: the hover tooltip has to rise above the bar. */
+  /* esa-tooltip's anchor (in its shadow root) shrink-wraps the segment, so a
+     percentage width resolves to nothing. Each fill sizes itself against the
+     bar instead: the bar is the query container, and its share of the bar
+     less the 2px gaps is count / total of 100cqw. */
+  .rollup__bar { display: flex; gap: 2px; height: 1.25rem; container-type: inline-size; }
+  .rollup__seg { display: block; flex: none; }
+  .rollup__segfill {
+    display: block; height: 1.25rem; min-width: 4px;
+    width: calc(var(--share) * (100cqw - (var(--segs) - 1) * 2px));
+  }
+  .rollup__seg:first-child .rollup__segfill { border-radius: var(--radius-100) 0 0 var(--radius-100); }
+  .rollup__seg:last-child .rollup__segfill { border-radius: 0 var(--radius-100) var(--radius-100) 0; }
+
+  .rollup__def { display: block; }
+  .rollup__deftext {
+    width: min(18rem, calc(100vw - 2 * var(--spacing-400) - 2rem));
+    font-size: 1rem; line-height: var(--line-height-tight);
+  }
 
   .rollup__rows {
     list-style: none; padding: 0; display: flex; flex-direction: column;
+    /* esa-popover shrink-wraps the row it wraps; rows take the list's width. */
+    container-type: inline-size;
     /* Rows carry hover padding; pull them out so swatch, bar and title share one left edge. */
     margin: 0 calc(-1 * var(--spacing-250));
   }
   .rollup__row {
-    display: grid; grid-template-columns: 0.75rem 1fr auto; align-items: center; gap: var(--spacing-250);
-    width: 100%; min-height: 2.25rem;
+    display: grid; grid-template-columns: 1.25rem 1fr auto; align-items: center; gap: var(--spacing-250);
+    width: 100cqw; min-height: 2.25rem;
     padding: 0 var(--spacing-250);
     border: 1px solid transparent; border-radius: var(--radius-100);
     background: none; cursor: pointer;
     font: inherit; font-size: var(--ps-info-text-body); color: var(--color-text-primary); text-align: start;
+    /* Set, not inherited: esa-popover's wrapper carries a heavier label role. */
+    font-weight: var(--font-weight-regular);
   }
   .rollup__row:hover:not(:disabled) { background: var(--ps-info-blue-50); }
   .rollup__row:hover:not(:disabled) .rollup__label { text-decoration: underline; text-underline-offset: 3px; }
@@ -177,14 +230,15 @@ const headingId = (key: string) => `${treeId}-rollup-${key}`;
   .rollup__row:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 1px; }
   .rollup__row:disabled { cursor: default; color: var(--color-text-secondary); }
 
-  .rollup__swatch { width: 0.75rem; height: 0.75rem; border-radius: 50%; }
+  /* 1.25rem: two thirds bigger than the 0.75rem dot (Kenna asked 50 to 100%). */
+  .rollup__swatch { width: 1.25rem; height: 1.25rem; border-radius: 50%; }
   .rollup__count {
     font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums;
     color: var(--ps-info-blue-800);
   }
 
   @media (forced-colors: active) {
-    .rollup__swatch, .rollup__seg { forced-color-adjust: none; }
+    .rollup__swatch, .rollup__segfill { forced-color-adjust: none; }
     .rollup__row[aria-pressed='true'] { border-color: Highlight; }
   }
 </style>
