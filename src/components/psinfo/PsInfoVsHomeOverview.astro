@@ -6,25 +6,17 @@
 // other content without a long scroll. Wide screens put both in the first
 // view; narrow screens stack the rail above the wheel, so the summary leads.
 //
-// By default the same shape as psinfo-shi-hero's aside: a main column and a
-// margin column. wideMain gives the graphic three quarters, for the landing page.
+// Same shape as psinfo-shi-hero's aside: a main column and a margin column,
+// never two equal halves.
 interface Props {
   /** Accessible name for the overview region. */
   label?: string;
-  /** Which column leads when stacked (and in DOM order). 'main-first': the
-   *  graphic leads on phones (Kenna, 2026-12-04: "stack the square first"). */
-  stack?: 'rail-first' | 'main-first';
-  /** The graphic takes three quarters and the rail one; the rail sizes to its
-   *  content rather than the graphic's height, with a tighter gap (Andy,
-   *  2026-12-07: the left "should be probably 75%"). */
-  wideMain?: boolean;
 }
-const { label = 'Vital Signs overview', stack = 'rail-first', wideMain = false } = Astro.props;
+const { label = 'Vital Signs overview' } = Astro.props;
 ---
-<section class:list={['vshome', wideMain && 'vshome--wide']} aria-label={label}>
-  {stack === 'rail-first' && <div class="vshome__rail"><slot name="rail" /></div>}
+<section class="vshome" aria-label={label}>
+  <div class="vshome__rail"><slot name="rail" /></div>
   <div class="vshome__main"><slot /></div>
-  {stack === 'main-first' && <div class="vshome__rail"><slot name="rail" /></div>}
 </section>
 
 <style>
@@ -38,13 +30,9 @@ const { label = 'Vital Signs overview', stack = 'rail-first', wideMain = false }
   .vshome__main { grid-area: main; min-width: 0; }
   .vshome__rail { grid-area: rail; display: flex; flex-direction: column; gap: var(--spacing-600); min-width: 0; }
 
-  .vshome--wide { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: var(--spacing-600); }
-
   @media (max-width: 960px) {
-    /* Stacked in DOM order, so reading, focus and visual order match: the
-       rail leads by default (the unrolled wheel is a long list of tiles);
-       stack="main-first" puts the graphic first. */
-    .vshome { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; gap: var(--spacing-600); }
-    .vshome__main, .vshome__rail { grid-area: auto; }
+    /* Stacked, the summary leads (it is first in the DOM too, so reading and
+       focus order match): the unrolled wheel is a long list of tiles. */
+    .vshome { grid-template-columns: minmax(0, 1fr); grid-template-areas: "rail" "main"; gap: var(--spacing-600); }
   }
 </style>

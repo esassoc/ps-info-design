@@ -1,9 +1,9 @@
 ---
 // Vital Signs landing page, revised from Kenna's compiled feedback (DELTA-912,
 // 2026-12-04, with Laura). Direction A (the wheel) is the base; the map page
-// is gone from this one. Top to bottom: the page title, the wheel large in a
-// left column with a text box its size on the right (wheel first on
-// phones; the box leaves out the intro's first paragraph, the "measures of"
+// is gone from this one. Top to bottom: the page title, the wheel at the
+// full content width with a slim text box under it (Andy, 2026-12-07; the
+// box leaves out the intro's first paragraph, the "measures of"
 // text Kenna asked to remove), All Indicators (the trend and target roll-up in two columns, then
 // the tree in its landing variant), About the Vital Signs, Contributing
 // Partners (Vital Signs partners only, each to its own site).
@@ -12,7 +12,6 @@
 import PsInfoVsProdChrome from '../../../layouts/PsInfoVsProdChrome.astro';
 import EsaPageHeader from '@esa/ecology/esa-page-header.astro';
 import EsaCard from '@esa/ecology/esa-card.astro';
-import PsInfoVsHomeOverview from '../../../components/psinfo/PsInfoVsHomeOverview.astro';
 import PsInfoVsWheel from '../../../components/psinfo/PsInfoVsWheel.astro';
 import PsInfoVitalSignsIntro from '../../../components/psinfo/PsInfoVitalSignsIntro.astro';
 import PsInfoVsRollup from '../../../components/psinfo/PsInfoVsRollup.astro';
@@ -32,7 +31,8 @@ const TREE_ID = 'tree-landing';
   layout: PsInfoVsProdChrome (no trail) > stack(2xl) spine
   sections:
     - page title                -> esa-page-header (prominence display, h1)
-    - wheel + text box          -> psinfo-vs-home-overview (stack main-first, wideMain; main: psinfo-vs-wheel; rail: esa-card > psinfo-vital-signs-intro)
+    - wheel                     -> psinfo-vs-wheel (size fill)
+    - text box                  -> esa-card (compact) > psinfo-vital-signs-intro (variant margin)
     - all indicators heading    -> psinfo-section-title
     - trend + target roll-up    -> psinfo-vs-rollup (variant landing)
     - all indicators tree       -> psinfo-vs-fancy-tree (variant landing, statusFilterable, SHI marks)
@@ -44,14 +44,12 @@ const TREE_ID = 'tree-landing';
     <div class="stack" data-gap="lg">
       <EsaPageHeader title="Vital Sign Indicators" prominence="display" as="div" />
 
-      <PsInfoVsHomeOverview label="Vital Signs" stack="main-first" wideMain={true}>
-        <PsInfoEpicMark story="DELTA-912" label="Wheel beside the text box">
-          <PsInfoVsWheel size="compact" />
-        </PsInfoEpicMark>
-        <EsaCard slot="rail" variant="outlined">
-          <PsInfoVitalSignsIntro espanolLink={ESPANOL_LINK} paragraphs={INTRO_PARAGRAPHS.slice(1)} />
-        </EsaCard>
-      </PsInfoVsHomeOverview>
+      <PsInfoEpicMark story="DELTA-912" label="Wheel with a slim text box below">
+        <PsInfoVsWheel size="fill" />
+      </PsInfoEpicMark>
+      <EsaCard variant="outlined" padding="compact">
+        <PsInfoVitalSignsIntro espanolLink={ESPANOL_LINK} paragraphs={INTRO_PARAGRAPHS.slice(1)} variant="margin" />
+      </EsaCard>
     </div>
 
     <section class="stack" data-gap="lg" aria-labelledby="all-indicators">

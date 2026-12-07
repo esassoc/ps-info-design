@@ -29,8 +29,11 @@ import { isExternalHref } from '../../lib/psinfoExternalLink';
 
 interface Props {
   /** 'compact' sizes the ring for a main column beside a rail (the combined
-   *  home page): narrower bands and smaller tile type, filling its column. */
-  size?: 'full' | 'compact';
+   *  home page): narrower bands and smaller tile type, filling its column.
+   *  'fill' keeps the full ring's bands and type but fills its column with no
+   *  820px cap (the landing page, Andy 2026-12-07: "the entire wheel can be
+   *  bigger"). */
+  size?: 'full' | 'compact' | 'fill';
 }
 const { size = 'full' } = Astro.props;
 
@@ -52,7 +55,7 @@ const GROUPS = [
   { goal: 'water', label: 'Healthy Water Quality', edge: 'left-top', band: WHEEL_COLORS.band.water },
 ];
 ---
-<div class:list={['wheel', size === 'compact' && 'wheel--compact']} role="group" aria-label="Puget Sound Vital Signs by recovery goal">
+<div class:list={['wheel', size === 'compact' && 'wheel--compact', size === 'fill' && 'wheel--fill']} role="group" aria-label="Puget Sound Vital Signs by recovery goal">
   <span class="wheel__cornerband" style={`background:${WHEEL_COLORS.corner}`} aria-hidden="true"></span>
   <span class="wheel__corner" aria-hidden="true">
     <img src={withBase('/psp-mark.png')} alt="" width="44" height="44" />
@@ -97,6 +100,8 @@ const GROUPS = [
     margin-inline: auto;
     width: 100%;
   }
+
+  .wheel--fill { max-width: none; }
 
   .wheel--compact {
     grid-template-columns: 40px repeat(7, minmax(0, 1fr)) 40px;
