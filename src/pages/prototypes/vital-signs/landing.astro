@@ -32,7 +32,7 @@ const TREE_ID = 'tree-landing';
   layout: PsInfoVsProdChrome (no trail) > stack(2xl) spine
   sections:
     - page title                -> esa-page-header (prominence display, h1)
-    - wheel + text box          -> psinfo-vs-home-overview (stack main-first, matchMain; main: psinfo-vs-wheel; rail: esa-card > psinfo-vital-signs-intro)
+    - wheel + text box          -> psinfo-vs-home-overview (stack main-first, wideMain; main: psinfo-vs-wheel; rail: esa-card > psinfo-vital-signs-intro)
     - all indicators heading    -> psinfo-section-title
     - trend + target roll-up    -> psinfo-vs-rollup (variant landing)
     - all indicators tree       -> psinfo-vs-fancy-tree (variant landing, statusFilterable, SHI marks)
@@ -44,11 +44,11 @@ const TREE_ID = 'tree-landing';
     <div class="stack" data-gap="lg">
       <EsaPageHeader title="Vital Sign Indicators" prominence="display" as="div" />
 
-      <PsInfoVsHomeOverview label="Vital Signs" stack="main-first" matchMain={true}>
+      <PsInfoVsHomeOverview label="Vital Signs" stack="main-first" wideMain={true}>
         <PsInfoEpicMark story="DELTA-912" label="Wheel beside the text box">
           <PsInfoVsWheel size="compact" />
         </PsInfoEpicMark>
-        <EsaCard slot="rail" variant="outlined" padding="spacious">
+        <EsaCard slot="rail" variant="outlined">
           <PsInfoVitalSignsIntro espanolLink={ESPANOL_LINK} paragraphs={INTRO_PARAGRAPHS.slice(1)} />
         </EsaCard>
       </PsInfoVsHomeOverview>

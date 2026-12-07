@@ -7,21 +7,21 @@
 // view; narrow screens stack the rail above the wheel, so the summary leads.
 //
 // By default the same shape as psinfo-shi-hero's aside: a main column and a
-// margin column. matchMain makes two equal halves, for the landing page.
+// margin column. wideMain gives the graphic three quarters, for the landing page.
 interface Props {
   /** Accessible name for the overview region. */
   label?: string;
   /** Which column leads when stacked (and in DOM order). 'main-first': the
    *  graphic leads on phones (Kenna, 2026-12-04: "stack the square first"). */
   stack?: 'rail-first' | 'main-first';
-  /** Two equal columns, the rail stretched to the main column's height, so a
-   *  boxed rail is the wheel's size (Kenna, 2026-12-04: "a text box in the
-   *  right column that matches the size of the wheel"). */
-  matchMain?: boolean;
+  /** The graphic takes three quarters and the rail one; the rail sizes to its
+   *  content rather than the graphic's height, with a tighter gap (Andy,
+   *  2026-12-07: the left "should be probably 75%"). */
+  wideMain?: boolean;
 }
-const { label = 'Vital Signs overview', stack = 'rail-first', matchMain = false } = Astro.props;
+const { label = 'Vital Signs overview', stack = 'rail-first', wideMain = false } = Astro.props;
 ---
-<section class:list={['vshome', matchMain && 'vshome--match']} aria-label={label}>
+<section class:list={['vshome', wideMain && 'vshome--wide']} aria-label={label}>
   {stack === 'rail-first' && <div class="vshome__rail"><slot name="rail" /></div>}
   <div class="vshome__main"><slot /></div>
   {stack === 'main-first' && <div class="vshome__rail"><slot name="rail" /></div>}
@@ -38,9 +38,7 @@ const { label = 'Vital Signs overview', stack = 'rail-first', matchMain = false 
   .vshome__main { grid-area: main; min-width: 0; }
   .vshome__rail { grid-area: rail; display: flex; flex-direction: column; gap: var(--spacing-600); min-width: 0; }
 
-  .vshome--match { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
-  /* A boxed rail fills the column, so its box is as tall as the wheel. */
-  .vshome--match .vshome__rail > :global(*) { flex: 1; }
+  .vshome--wide { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: var(--spacing-600); }
 
   @media (max-width: 960px) {
     /* Stacked in DOM order, so reading, focus and visual order match: the
