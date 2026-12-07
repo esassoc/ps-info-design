@@ -61,7 +61,9 @@ const STATUS_PILLS: { key: 'progress' | 'target'; label: string; value: string }
   ...(['Getting Better', 'Mixed Results', 'No Trend', 'Getting Worse', 'Limited Data'] as const).map((value) => ({ key: 'progress' as const, label: progressHeading, value })),
   ...(['Near Or At Target', 'Below Target'] as const).map((value) => ({ key: 'target' as const, label: 'Target Status', value })),
 ];
-const indHref = (h: string) => (isExternalHref(h) ? h : withBase(h));
+// Absolute URLs (the live PS Info indicator pages count as internal hosts,
+// not external) pass through; only site paths take the base.
+const indHref = (h: string) => (/^https?:\/\//.test(h) ? h : withBase(h));
 
 const PROGRESS_ICON: Record<ProgressLabel, string> = {
   'Getting Better': 'progress-gettingbetter.png',

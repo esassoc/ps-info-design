@@ -30,9 +30,9 @@ import { isExternalHref } from '../../lib/psinfoExternalLink';
 interface Props {
   /** 'compact' sizes the ring for a main column beside a rail (the combined
    *  home page): narrower bands and smaller tile type, filling its column.
-   *  'fill' keeps the full ring's bands and type but fills its column with no
-   *  820px cap (the landing page, Andy 2026-12-07: "the entire wheel can be
-   *  bigger"). */
+   *  'fill' keeps the full ring's bands and type, centered, up to 960px
+   *  (the landing page, Andy 2026-12-07: "the entire wheel can be bigger",
+   *  then "cap the width of the wheel at 960 pixels"). */
   size?: 'full' | 'compact' | 'fill';
 }
 const { size = 'full' } = Astro.props;
@@ -101,7 +101,7 @@ const GROUPS = [
     width: 100%;
   }
 
-  .wheel--fill { max-width: none; }
+  .wheel--fill { max-width: 960px; }
 
   .wheel--compact {
     grid-template-columns: 40px repeat(7, minmax(0, 1fr)) 40px;
