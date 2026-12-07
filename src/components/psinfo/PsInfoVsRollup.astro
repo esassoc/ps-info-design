@@ -6,11 +6,15 @@
 // status with its count. Counts are derived from the goals passed in, never
 // typed. Each row is a toggle: pressing it filters the All Indicators tree
 // (psinfo-vs-fancy-tree with the same treeId) to those indicators.
-// Hovering a bar segment names it with its count (esa-tooltip, "6 Getting
-// Better"); hovering or focusing a trend row shows the trend's definition
-// (esa-popover in hover mode, also wired to the row as aria-describedby).
-// layout="columns" sets the two groups side by side, Trend left, for a
-// full-width placement above the tree.
+//
+// variant="rail" (default) is the side-rail roll-up the earlier home pages use,
+// unchanged. variant="landing" is the revised landing page's (Kenna,
+// 2026-12-04): the two groups side by side, Trend left; the first group named
+// Indicator Trend; a taller bar and bigger dots; hovering a bar segment names
+// it with its count (esa-tooltip, "6 Getting Better"); hovering or focusing a
+// trend row shows the trend's definition (esa-popover in hover mode, also wired
+// to the row as aria-describedby). Group titles are h3 there, under the page's
+// All Indicators h2.
 //
 // Wiring: a document event `psinfo:vs-status` with detail
 // { treeId, key: 'progress' | 'target', value: string | null }. The roll-up
@@ -25,10 +29,12 @@ interface Props {
   goals: GoalDetail[];
   /** id of the psinfo-vs-fancy-tree this roll-up filters. */
   treeId: string;
-  /** 'stack' (a side rail) or 'columns' (full width: Trend left, Target Status right). */
-  layout?: 'stack' | 'columns';
+  /** 'rail' (a side rail, the earlier home pages) or 'landing' (full width: Trend left, Target Status right). */
+  variant?: 'rail' | 'landing';
 }
-const { goals, treeId, layout = 'stack' } = Astro.props;
+const { goals, treeId, variant = 'rail' } = Astro.props;
+const landing = variant === 'landing';
+const Title = landing ? 'h3' : 'h2';
 
 // Trend definitions are placeholders: PSP sends new trend names and
 // definitions in January 2027 (Kenna, 2026-12-04).
@@ -59,8 +65,8 @@ const targetCounts = tally((i) => i.targetStatus);
 const groups = [
   {
     key: 'progress',
-    title: 'Indicator Trend',
-    rows: PROGRESS.map((r) => ({ ...r, count: progressCounts[r.label] ?? 0 })),
+    title: landing ? 'Indicator Trend' : 'Indicator Progress',
+    rows: PROGRESS.map((r) => ({ ...r, count: progressCounts[r.label] ?? 0, definition: landing ? r.definition : undefined })),
   },
   {
     key: 'target',
@@ -71,22 +77,30 @@ const groups = [
 const headingId = (key: string) => `${treeId}-rollup-${key}`;
 const defId = (key: string, label: string) => `${treeId}-def-${key}-${label}`.toLowerCase().replace(/[^a-z0-9-]+/g, '-');
 ---
-<div class:list={['rollup', layout === 'columns' && 'rollup--columns']} data-rollup-for={treeId}>
+<div class:list={['rollup', landing && 'rollup--landing']} data-rollup-for={treeId}>
   {groups.map((g) => {
     const total = g.rows.reduce((n, r) => n + r.count, 0);
     return (
       <section class="rollup__group" aria-labelledby={headingId(g.key)}>
-        <h2 class="rollup__title" id={headingId(g.key)}>
+        <Title class="rollup__title" id={headingId(g.key)}>
           {g.title}
           <span class="rollup__total">{total} indicators</span>
-        </h2>
-        <div class="rollup__bar" aria-hidden="true" style={`--segs:${g.rows.filter((r) => r.count > 0).length}`}>
-          {g.rows.filter((r) => r.count > 0).map((r) => (
-            <esa-tooltip class="rollup__seg" text={`${r.count} ${r.label}`} position="above" delay="0">
-              <span class="rollup__segfill" style={`background:${r.color};--share:${r.count / total}`}></span>
-            </esa-tooltip>
-          ))}
-        </div>
+        </Title>
+        {landing ? (
+          <div class="rollup__bar" aria-hidden="true" style={`--segs:${g.rows.filter((r) => r.count > 0).length}`}>
+            {g.rows.filter((r) => r.count > 0).map((r) => (
+              <esa-tooltip class="rollup__seg" text={`${r.count} ${r.label}`} position="above" delay="0">
+                <span class="rollup__segfill" style={`background:${r.color};--share:${r.count / total}`}></span>
+              </esa-tooltip>
+            ))}
+          </div>
+        ) : (
+          <div class="rollup__bar" aria-hidden="true">
+            {g.rows.filter((r) => r.count > 0).map((r) => (
+              <span class="rollup__seg" style={`flex-grow:${r.count};background:${r.color}`}></span>
+            ))}
+          </div>
+        )}
         <ul class="rollup__rows" role="list">
           {g.rows.map((r) => {
             const button = (
@@ -143,6 +157,11 @@ const defId = (key: string, label: string) => `${treeId}-def-${key}-${label}`.to
         const key = b.dataset.rollupKey as StatusDetail['key'];
         const value = on ? b.dataset.rollupValue! : null;
         sync(key, value);
+        // The press scrolls to the tree; a definition left open would sit over
+        // its toolbar. Escape is the popover's own dismissal (SC 1.4.13).
+        if (b.closest('esa-popover')?.hasAttribute('open')) {
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        }
         document.dispatchEvent(new CustomEvent<StatusDetail>('psinfo:vs-status', { detail: { treeId, key, value } }));
         if (on) {
           const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -174,12 +193,18 @@ const defId = (key: string, label: string) => `${treeId}-def-${key}-${label}`.to
     color: var(--color-text-secondary); font-variant-numeric: tabular-nums;
   }
 
-  .rollup--columns {
+  .rollup__bar {
+    display: flex; gap: 2px; height: 0.75rem;
+    border-radius: var(--radius-100); overflow: hidden;
+  }
+  .rollup__seg { flex-basis: 0; min-width: 4px; }
+
+  .rollup--landing {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--spacing-800); align-items: start;
   }
   @media (max-width: 720px) {
-    .rollup--columns { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-600); }
+    .rollup--landing { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-600); }
   }
 
   /* Taller than the rail version's 0.75rem (Kenna, 2026-12-04). No overflow
@@ -188,14 +213,16 @@ const defId = (key: string, label: string) => `${treeId}-def-${key}-${label}`.to
      percentage width resolves to nothing. Each fill sizes itself against the
      bar instead: the bar is the query container, and its share of the bar
      less the 2px gaps is count / total of 100cqw. */
-  .rollup__bar { display: flex; gap: 2px; height: 1.25rem; container-type: inline-size; }
-  .rollup__seg { display: block; flex: none; }
+  .rollup--landing .rollup__bar {
+    height: 1.25rem; border-radius: 0; overflow: visible; container-type: inline-size;
+  }
+  .rollup--landing .rollup__seg { display: block; flex: none; }
   .rollup__segfill {
     display: block; height: 1.25rem; min-width: 4px;
     width: calc(var(--share) * (100cqw - (var(--segs) - 1) * 2px));
   }
-  .rollup__seg:first-child .rollup__segfill { border-radius: var(--radius-100) 0 0 var(--radius-100); }
-  .rollup__seg:last-child .rollup__segfill { border-radius: 0 var(--radius-100) var(--radius-100) 0; }
+  .rollup--landing .rollup__seg:first-child .rollup__segfill { border-radius: var(--radius-100) 0 0 var(--radius-100); }
+  .rollup--landing .rollup__seg:last-child .rollup__segfill { border-radius: 0 var(--radius-100) var(--radius-100) 0; }
 
   .rollup__def { display: block; }
   .rollup__deftext {
@@ -211,7 +238,7 @@ const defId = (key: string, label: string) => `${treeId}-def-${key}-${label}`.to
     margin: 0 calc(-1 * var(--spacing-250));
   }
   .rollup__row {
-    display: grid; grid-template-columns: 1.25rem 1fr auto; align-items: center; gap: var(--spacing-250);
+    display: grid; grid-template-columns: 0.75rem 1fr auto; align-items: center; gap: var(--spacing-250);
     width: 100cqw; min-height: 2.25rem;
     padding: 0 var(--spacing-250);
     border: 1px solid transparent; border-radius: var(--radius-100);
@@ -230,15 +257,17 @@ const defId = (key: string, label: string) => `${treeId}-def-${key}-${label}`.to
   .rollup__row:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 1px; }
   .rollup__row:disabled { cursor: default; color: var(--color-text-secondary); }
 
+  .rollup__swatch { width: 0.75rem; height: 0.75rem; border-radius: 50%; }
   /* 1.25rem: two thirds bigger than the 0.75rem dot (Kenna asked 50 to 100%). */
-  .rollup__swatch { width: 1.25rem; height: 1.25rem; border-radius: 50%; }
+  .rollup--landing .rollup__row { grid-template-columns: 1.25rem 1fr auto; }
+  .rollup--landing .rollup__swatch { width: 1.25rem; height: 1.25rem; }
   .rollup__count {
     font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums;
     color: var(--ps-info-blue-800);
   }
 
   @media (forced-colors: active) {
-    .rollup__swatch, .rollup__segfill { forced-color-adjust: none; }
+    .rollup__swatch, .rollup__seg, .rollup__segfill { forced-color-adjust: none; }
     .rollup__row[aria-pressed='true'] { border-color: Highlight; }
   }
 </style>

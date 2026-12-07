@@ -2,8 +2,9 @@
 // Vital Signs landing page, revised from Kenna's compiled feedback (DELTA-912,
 // 2026-12-04, with Laura). Direction A (the wheel) is the base; the map page
 // is gone from this one. Top to bottom: the page title, the wheel large in a
-// left column with a text box its height on the right (wheel first on
-// phones), All Indicators (the trend and target roll-up in two columns, then
+// left column with a text box its size on the right (wheel first on
+// phones; the box leaves out the intro's first paragraph, the "measures of"
+// text Kenna asked to remove), All Indicators (the trend and target roll-up in two columns, then
 // the tree in its landing variant), About the Vital Signs, Contributing
 // Partners (Vital Signs partners only, each to its own site).
 // No location trail: "About the Vital Signs > All Indicators" implied a path
@@ -31,24 +32,24 @@ const TREE_ID = 'tree-landing';
   layout: PsInfoVsProdChrome (no trail) > stack(2xl) spine
   sections:
     - page title                -> esa-page-header (prominence display, h1)
-    - wheel + text box          -> psinfo-vs-home-overview (stack main-first, matchHeight; main: psinfo-vs-wheel; rail: esa-card > psinfo-vital-signs-intro)
+    - wheel + text box          -> psinfo-vs-home-overview (stack main-first, matchMain; main: psinfo-vs-wheel; rail: esa-card > psinfo-vital-signs-intro)
     - all indicators heading    -> psinfo-section-title
-    - trend + target roll-up    -> psinfo-vs-rollup (layout columns)
+    - trend + target roll-up    -> psinfo-vs-rollup (variant landing)
     - all indicators tree       -> psinfo-vs-fancy-tree (variant landing, statusFilterable, SHI marks)
     - about the vital signs     -> psinfo-section-title + psinfo-about-narrative
-    - contributing partners     -> psinfo-vs-partners (Vital Signs partners only)
+    - contributing partners     -> psinfo-section-title + psinfo-vs-partners (heading null; Vital Signs partners only)
 -->
 <PsInfoVsProdChrome title="Vital Sign Indicators">
   <div class="stack" data-gap="2xl">
     <div class="stack" data-gap="lg">
       <EsaPageHeader title="Vital Sign Indicators" prominence="display" as="div" />
 
-      <PsInfoVsHomeOverview label="Vital Signs" stack="main-first" matchHeight={true}>
+      <PsInfoVsHomeOverview label="Vital Signs" stack="main-first" matchMain={true}>
         <PsInfoEpicMark story="DELTA-912" label="Wheel beside the text box">
           <PsInfoVsWheel size="compact" />
         </PsInfoEpicMark>
         <EsaCard slot="rail" variant="outlined" padding="spacious">
-          <PsInfoVitalSignsIntro espanolLink={ESPANOL_LINK} paragraphs={INTRO_PARAGRAPHS} />
+          <PsInfoVitalSignsIntro espanolLink={ESPANOL_LINK} paragraphs={INTRO_PARAGRAPHS.slice(1)} />
         </EsaCard>
       </PsInfoVsHomeOverview>
     </div>
@@ -56,7 +57,7 @@ const TREE_ID = 'tree-landing';
     <section class="stack" data-gap="lg" aria-labelledby="all-indicators">
       <PsInfoSectionTitle title="All Indicators" size="lg" id="all-indicators" />
       <PsInfoEpicMark story="DELTA-912" label="Trend and target roll-up">
-        <PsInfoVsRollup goals={GOALS} treeId={TREE_ID} layout="columns" />
+        <PsInfoVsRollup goals={GOALS} treeId={TREE_ID} variant="landing" />
       </PsInfoEpicMark>
       <PsInfoEpicMark story="DELTA-912" label="All Indicators with status filter">
         <PsInfoVsFancyTree
@@ -77,6 +78,9 @@ const TREE_ID = 'tree-landing';
       <PsInfoAboutNarrative blocks={ABOUT_THE_VITAL_SIGNS} />
     </section>
 
-    <PsInfoVsPartners linkTo="website" partners={VITAL_SIGNS_PARTNER_LOGOS} />
+    <section class="stack" data-gap="md" aria-labelledby="contributing-partners">
+      <PsInfoSectionTitle title="Contributing Partners" size="lg" id="contributing-partners" />
+      <PsInfoVsPartners heading={null} linkTo="website" partners={VITAL_SIGNS_PARTNER_LOGOS} />
+    </section>
   </div>
 </PsInfoVsProdChrome>

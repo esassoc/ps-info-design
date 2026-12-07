@@ -23,9 +23,10 @@ import { epicMarkAttrs } from '../../data/epics/index';
 interface Props {
   /** Jira key of the story that adds this mark here; marks it for the epic preview. */
   epicStory?: string;
-  /** false: the mark only opens its popover (a button, no navigation); the
-   *  popover's own link is the way through. Kenna, 2026-12-04, for the
-   *  Vital Signs landing table: "I personally prefer not clickable". */
+  /** false: the mark only opens its popover (a button, no navigation), and
+   *  the popover holds the definition alone, with no link to the SHI landing
+   *  page. Kenna, 2026-12-04, for the Vital Signs landing table: "I
+   *  personally prefer not clickable". */
   linked?: boolean;
 }
 const { epicStory, linked = true } = Astro.props;
@@ -45,7 +46,7 @@ const epicAttrs = epicStory ? epicMarkAttrs(epicStory, `${SHI_MARK_LABEL} mark`)
   )}
   <div slot="content" class="shimark__tip typography-body-md">
     <p class="shimark__def">{SHI_DEFINITION}</p>
-    <a class="shimark__link" href={withBase(shiRoutes.landing)}>About Salmon Habitat Indicators</a>
+    {linked && <a class="shimark__link" href={withBase(shiRoutes.landing)}>About Salmon Habitat Indicators</a>}
   </div>
 </esa-popover>
 
