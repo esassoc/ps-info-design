@@ -57,6 +57,12 @@ const GROUPS = [
 ---
 <div class:list={['wheel', size === 'compact' && 'wheel--compact', size === 'fill' && 'wheel--fill']} role="group" aria-label="Puget Sound Vital Signs by recovery goal">
   <span class="wheel__cornerband" style={`background:${WHEEL_COLORS.corner}`} aria-hidden="true"></span>
+  {/* Wings: each corner band wraps around its corner as an L, like the
+      source graphic, with a white gap before the tiles. */}
+  <span class="wheel__wing wheel__wing--corner" style={`background:${WHEEL_COLORS.corner}`} aria-hidden="true"></span>
+  <span class="wheel__wing wheel__wing--water" style={`background:${WHEEL_COLORS.band.water}`} aria-hidden="true"></span>
+  <span class="wheel__wing wheel__wing--habitat" style={`background:${WHEEL_COLORS.band.habitat}`} aria-hidden="true"></span>
+  <span class="wheel__wing wheel__wing--species" style={`background:${WHEEL_COLORS.band.species}`} aria-hidden="true"></span>
   <span class="wheel__corner" aria-hidden="true">
     <img src={withBase('/psp-mark.png')} alt="" width="44" height="44" />
   </span>
@@ -122,13 +128,23 @@ const GROUPS = [
     font-size: clamp(0.8125rem, 1.6vw, 1.0625rem);
     text-transform: uppercase; letter-spacing: 0.14em; text-align: center;
   }
-  .wheel__band--top { grid-row: 1; grid-column: 2 / 8; }
-  .wheel__band--bottom { grid-row: 9; grid-column: 2 / 10; }
-  .wheel__band--right { grid-row: 3 / 9; grid-column: 9; writing-mode: vertical-rl; }
+  .wheel__band--top { grid-row: 1; grid-column: 3 / 8; }
+  .wheel__band--bottom { grid-row: 9; grid-column: 3 / 10; }
+  .wheel__band--right { grid-row: 3 / 8; grid-column: 9; writing-mode: vertical-rl; }
   .wheel__band--left-top { grid-row: 1 / 5; grid-column: 1; writing-mode: vertical-rl; transform: rotate(180deg); }
   .wheel__band--left-bottom { grid-row: 5 / 10; grid-column: 1; writing-mode: vertical-rl; transform: rotate(180deg); }
 
-  .wheel__cornerband { grid-row: 1 / 3; grid-column: 8 / 10; margin: 0 0 calc(var(--gap) * -1) calc(var(--gap) * -1); }
+  /* The four outer corners round, as on the source graphic. */
+  .wheel { border-radius: var(--radius-lg); overflow: hidden; }
+
+  /* Corner Ls: a wing sits in the band's row or column beside the corner
+     tile and reaches back across one grid gap to join its band, leaving the
+     gap toward the tiles white. */
+  .wheel__cornerband { grid-row: 1; grid-column: 8 / 10; }
+  .wheel__wing--corner { grid-row: 2; grid-column: 9; margin-top: calc(var(--gap) * -1); }
+  .wheel__wing--water { grid-row: 1; grid-column: 2; margin-left: calc(var(--gap) * -1); }
+  .wheel__wing--habitat { grid-row: 9; grid-column: 2; margin-left: calc(var(--gap) * -1); }
+  .wheel__wing--species { grid-row: 8; grid-column: 9; margin-bottom: calc(var(--gap) * -1); }
   .wheel__corner {
     grid-row: 2; grid-column: 8;
     background: #77787b;
@@ -164,7 +180,9 @@ const GROUPS = [
       aspect-ratio: auto;
       max-width: 480px;
     }
-    .wheel__cornerband, .wheel__corner { display: none; }
+    .wheel__cornerband, .wheel__corner, .wheel__wing { display: none; }
+    /* Unrolled into a list, tiles reach the edges: don't clip their focus rings. */
+    .wheel { border-radius: 0; overflow: visible; }
 
     .wheel__center { padding: var(--spacing-200) 0 var(--spacing-100); }
     .wheel__logo { width: min(58%, 220px); }
