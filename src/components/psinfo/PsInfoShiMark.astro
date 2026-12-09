@@ -4,7 +4,8 @@
 // The full logo's words were illegible at table size, so the icon replaced it
 // (Megan, "SHI questions", 2026-11-10). Hover, keyboard focus or tap on the
 // mark opens a popover stating what a Salmon Habitat Indicator is; clicking or
-// tapping the mark goes to the SHI landing page, and Escape closes the popover.
+// tapping the mark goes to the SHI landing page (or, given reportHref, to the
+// report's SHI field), and Escape closes the popover.
 // One component for every place an indicator is marked: indicator table
 // rows and the Indicator Type field of a Complete Indicator Report.
 //
@@ -28,13 +29,26 @@ interface Props {
    *  page. Kenna, 2026-12-04, for the Vital Signs landing table: "I
    *  personally prefer not clickable". */
   linked?: boolean;
+  /** Where the mark goes instead of the SHI landing page: the Salmon Habitat
+   *  Indicator field of the indicator's Complete Indicator Report. The
+   *  popover's opening words "Salmon Habitat Indicators" then link to the
+   *  landing page in place of the "About" link (Megan Wilson, 2026-12-08, for
+   *  the Vital Signs landing table). Implies linked. */
+  reportHref?: string;
 }
-const { epicStory, linked = true } = Astro.props;
+const { epicStory, reportHref } = Astro.props;
+const linked = reportHref ? true : (Astro.props.linked ?? true);
 const epicAttrs = epicStory ? epicMarkAttrs(epicStory, `${SHI_MARK_LABEL} mark`) : {};
+const landingHref = withBase(shiRoutes.landing);
+const markHref = reportHref ? (/^https?:\/\//.test(reportHref) ? reportHref : withBase(reportHref)) : landingHref;
+const markExternal = /^https?:\/\//.test(markHref);
+// The definition opens with the term itself; with a reportHref that term is the landing link.
+const DEF_LEAD = 'Salmon Habitat Indicators';
+const leadLinked = !!reportHref && SHI_DEFINITION.startsWith(DEF_LEAD);
 ---
 <esa-popover class="shimark" trigger="hover" position="bottom" offset="4" has-arrow="false" label={SHI_MARK_LABEL} {...epicAttrs}>
   {linked ? (
-    <a class="shimark__btn typography-label-sm-strong" href={withBase(shiRoutes.landing)}>
+    <a class="shimark__btn typography-label-sm-strong" href={markHref} {...(markExternal ? { target: '_blank', rel: 'noopener' } : {})}>
       <img class="shimark__icon" src={withBase(SHI_ICON.src)} alt="" width={SHI_ICON.width} height={SHI_ICON.height} />
       <span class="shimark__label">{SHI_MARK_LABEL}</span>
     </a>
@@ -45,8 +59,12 @@ const epicAttrs = epicStory ? epicMarkAttrs(epicStory, `${SHI_MARK_LABEL} mark`)
     </button>
   )}
   <div slot="content" class="shimark__tip typography-body-md">
-    <p class="shimark__def">{SHI_DEFINITION}</p>
-    {linked && <a class="shimark__link" href={withBase(shiRoutes.landing)}>About Salmon Habitat Indicators</a>}
+    {leadLinked ? (
+      <p class="shimark__def"><a class="shimark__link" href={landingHref}>{DEF_LEAD}</a>{SHI_DEFINITION.slice(DEF_LEAD.length)}</p>
+    ) : (
+      <p class="shimark__def">{SHI_DEFINITION}</p>
+    )}
+    {linked && !leadLinked && <a class="shimark__link" href={landingHref}>About Salmon Habitat Indicators</a>}
   </div>
 </esa-popover>
 

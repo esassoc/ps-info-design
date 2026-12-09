@@ -968,3 +968,17 @@ export const SHI_GOALS: GoalDetail[] = GOALS.map((goal) => ({
 
 /** Indicator hrefs (as SHI_GOALS carries them) that get the SHI mark. */
 export const SHI_MARKED_HREFS: string[] = SALMON_HABITAT_INDICATORS.map(shiHref);
+
+/** Where a table row's SHI mark goes on the Vital Signs landing page, keyed
+ *  by the row's href (as SHI_GOALS carries it): the Salmon Habitat Indicator
+ *  field of that indicator's Complete Indicator Report (Megan Wilson,
+ *  "Vital Signs homepage feedback", 2026-12-08; DELTA-1355 requirement 4).
+ *  An SHI-only indicator's standalone page is its report. A report not built
+ *  here links to prod, which has no such field yet, so it gets no anchor. */
+export const SHI_REPORT_PANEL_HREFS: Record<string, string> = Object.fromEntries(
+  SALMON_HABITAT_INDICATORS.map((i) => {
+    const report = completeReportHref(i);
+    const panel = report.startsWith(SHI_BASE) && !isStandalone(i) ? `${report}#${SHI_FIELD_ANCHOR}` : report;
+    return [shiHref(i), panel];
+  }),
+);

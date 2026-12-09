@@ -23,7 +23,7 @@ import PsInfoEpicMark from '../../../components/psinfo/PsInfoEpicMark.astro';
 import { GOALS, VITAL_SIGNS_SITE } from '../../../data/pages/goals';
 import { ESPANOL_LINK, INTRO_PARAGRAPHS, ABOUT_THE_VITAL_SIGNS } from '../../../data/pages/vital-signs';
 import { VITAL_SIGNS_PARTNER_LOGOS } from '../../../data/pages/vital-signs-module';
-import { SHI_GOALS, SHI_MARKED_HREFS } from '../../../data/pages/salmon-habitat-indicators';
+import { SHI_GOALS, SHI_MARKED_HREFS, SHI_REPORT_PANEL_HREFS } from '../../../data/pages/salmon-habitat-indicators';
 
 const TREE_ID = 'tree-landing';
 ---
@@ -64,6 +64,7 @@ const TREE_ID = 'tree-landing';
           expandedLevels={1}
           treeId={TREE_ID}
           salmonMarked={SHI_MARKED_HREFS}
+          shiMarkHrefs={SHI_REPORT_PANEL_HREFS}
           statusFilterable={true}
           variant="landing"
           downloadHref={`${VITAL_SIGNS_SITE}/VitalSignIndicator/ViewAll`}

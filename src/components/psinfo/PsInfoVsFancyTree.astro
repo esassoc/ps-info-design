@@ -41,6 +41,9 @@ interface Props {
   salmonMarked?: string[];
   /** Jira key of the story that adds those SHI marks (epic preview). */
   shiMarkStory?: string;
+  /** Row href → where that row's SHI mark goes (its report's SHI field).
+   *  A row listed here gets a linked mark even on the landing variant. */
+  shiMarkHrefs?: Record<string, string>;
   /** Listen for psinfo-vs-rollup presses: filter indicator rows to one
    *  progress or target status, shown as a removable pill in the toolbar. */
   statusFilterable?: boolean;
@@ -50,11 +53,12 @@ interface Props {
    *  each goal its own box outlined in the goal's color, rows as tight as the
    *  live ViewAll table, the progress column named "Trend", the × an orange
    *  Clear Filters button that clears search and status filter both, and SHI
-   *  marks that open their popover without navigating. Pair with
+   *  marks that open their popover without navigating unless shiMarkHrefs
+   *  names a target (the landing page passes the report SHI fields). Pair with
    *  colorCoded={false} so every link reads blue, as on the live table. */
   variant?: 'default' | 'landing';
 }
-const { goals = [], vitalSigns, frameHueVar, colorCoded = false, expandedLevels = 1, treeId = 'vstree', salmonMarked = [], shiMarkStory, statusFilterable = false, downloadHref, variant = 'default' } = Astro.props;
+const { goals = [], vitalSigns, frameHueVar, colorCoded = false, expandedLevels = 1, treeId = 'vstree', salmonMarked = [], shiMarkStory, shiMarkHrefs = {}, statusFilterable = false, downloadHref, variant = 'default' } = Astro.props;
 const landing = variant === 'landing';
 const progressHeading = landing ? 'Trend' : 'Indicator Progress';
 const STATUS_PILLS: { key: 'progress' | 'target'; label: string; value: string }[] = [
@@ -228,7 +232,7 @@ const searchText = (ind: { name: string; href: string }) =>
                     <div class="vstree__row vstree__row--ind">
                       <span class="vstree__name">
                         <a class="vstree__link vstree__link--ind" href={indHref(ind.href)} {...(isExternalHref(ind.href) ? { target: '_blank', rel: 'noopener' } : {})}>{ind.name}</a>
-                        {salmonMarked.includes(ind.href) && <PsInfoShiMark epicStory={shiMarkStory} linked={!landing} />}
+                        {salmonMarked.includes(ind.href) && <PsInfoShiMark epicStory={shiMarkStory} linked={!landing} reportHref={shiMarkHrefs[ind.href]} />}
                       </span>
                       <span class="vstree__cell">
                         <img src={withBase(`/photos/vital-signs/icons/${PROGRESS_ICON[ind.progress]}`)} alt={progressAlt(ind.progress)} width="64" height="64" loading="lazy" />
