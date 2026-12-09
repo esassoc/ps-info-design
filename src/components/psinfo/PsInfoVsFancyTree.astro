@@ -509,9 +509,17 @@ const searchText = (ind: { name: string; href: string }) =>
     display: flex; flex-direction: column; gap: var(--spacing-200);
     border: 0; background: none;
   }
+  /* No overflow clip: it cut off SHI mark popovers on a box's last row
+     (Andy, 2026-12-09). The tinted rows round their own corners instead. */
   .vstree--landing .vstree__goal {
     border: 2px solid var(--goal); border-radius: var(--radius-100);
-    background: var(--color-surface); overflow: hidden;
+    background: var(--color-surface);
+  }
+  .vstree--landing .vstree__goal > .vstree__row {
+    border-radius: calc(var(--radius-100) - 2px) calc(var(--radius-100) - 2px) 0 0;
+  }
+  .vstree--landing .vstree__goal:has(> .vstree__l1[hidden]) > .vstree__row {
+    border-radius: calc(var(--radius-100) - 2px);
   }
   .vstree--landing .vstree__row { padding-block: var(--spacing-100); gap: var(--spacing-200); }
   .vstree--landing .vstree__toggle { width: 24px; height: 24px; }
