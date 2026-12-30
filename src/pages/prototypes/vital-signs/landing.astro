@@ -2,7 +2,7 @@
 // Vital Signs landing page, revised from Kenna's compiled feedback (DELTA-912,
 // 2026-12-04, with Laura). Direction A (the wheel) is the base; the map page
 // is gone from this one. Top to bottom: the page title, the wheel large
-// in a left column with a text box as tall as it on the right (wheel first on
+// in a left column with a narrower text box on the right (wheel first on
 // phones; the box leaves out the intro's first paragraph, the "measures of"
 // text Kenna asked to remove), All Indicators (the trend and target roll-up in two columns, then
 // the tree in its landing variant), About the Vital Signs, Contributing
@@ -36,7 +36,7 @@ const CLASSIFIED_GOALS = classifyGoals(SHI_GOALS);
   layout: PsInfoVsProdChrome (no trail) > stack(2xl) spine
   sections:
     - page title                -> esa-page-header (prominence display, h1)
-    - wheel + text box          -> psinfo-vs-home-overview (matchMain; main: psinfo-vs-wheel; rail: esa-card > psinfo-vital-signs-intro)
+    - wheel + text box          -> psinfo-vs-home-overview (mainFirst; main: psinfo-vs-wheel; rail: esa-card > psinfo-vital-signs-intro)
     - all indicators heading    -> psinfo-section-title
     - trend + target roll-up    -> psinfo-vs-rollup (variant landing)
     - all indicators tree       -> psinfo-vs-fancy-tree (variant landing, statusFilterable, SHI marks)
@@ -48,7 +48,7 @@ const CLASSIFIED_GOALS = classifyGoals(SHI_GOALS);
     <div class="stack" data-gap="lg">
       <EsaPageHeader title="Vital Sign Indicators" prominence="display" as="div" />
 
-      <PsInfoVsHomeOverview label="Vital Signs" matchMain={true}>
+      <PsInfoVsHomeOverview label="Vital Signs" mainFirst={true}>
         <PsInfoEpicMark story="DELTA-912" label="Wheel beside the text box">
           <PsInfoVsWheel size="compact" />
         </PsInfoEpicMark>

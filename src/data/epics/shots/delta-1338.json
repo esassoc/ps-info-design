@@ -3,17 +3,17 @@
     "/prototypes/vital-signs/landing": [
       {
         "src": "/epic-shots/delta-1338/delta-912/vital-signs-landing-1.jpg",
-        "width": 788,
-        "height": 814,
+        "width": 852,
+        "height": 878,
         "marks": [
           {
             "n": 1,
             "label": "Wheel beside the text box",
             "badge": "start",
-            "x": 7.99,
-            "y": 10.96,
-            "w": 88.07,
-            "h": 85.26
+            "x": 7.39,
+            "y": 10.16,
+            "w": 88.97,
+            "h": 86.33
           }
         ]
       },
