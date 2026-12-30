@@ -16,8 +16,7 @@
 // to the row as aria-describedby). Group titles are h3 there, under the page's
 // All Indicators h2. The landing variant uses PSP's new trend and status set
 // (DELTA-1221; vital-sign-classifications.ts): a value with no indicators is
-// left out, and swatches take the icons' shapes, round for trend, square for
-// status.
+// left out.
 //
 // Wiring: a document event `psinfo:vs-status` with detail
 // { treeId, key: 'progress' | 'target', value: string | null }. The roll-up
@@ -90,7 +89,7 @@ const defId = (key: string, label: string) => `${treeId}-def-${key}-${label}`.to
   {groups.map((g) => {
     const total = g.rows.reduce((n, r) => n + r.count, 0);
     return (
-      <section class:list={['rollup__group', `rollup__group--${g.key}`]} aria-labelledby={headingId(g.key)}>
+      <section class="rollup__group" aria-labelledby={headingId(g.key)}>
         <Title class="rollup__title" id={headingId(g.key)}>
           {g.title}
           <span class="rollup__total">{total} indicators</span>
@@ -270,7 +269,6 @@ const defId = (key: string, label: string) => `${treeId}-def-${key}-${label}`.to
   /* 1.25rem: two thirds bigger than the 0.75rem dot (Kenna asked 50 to 100%). */
   .rollup--landing .rollup__row { grid-template-columns: 1.25rem 1fr auto; }
   .rollup--landing .rollup__swatch { width: 1.25rem; height: 1.25rem; }
-  .rollup--landing .rollup__group--target .rollup__swatch { border-radius: 0; }
   .rollup__count {
     font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums;
     color: var(--ps-info-blue-800);

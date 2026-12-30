@@ -11,12 +11,17 @@
 interface Props {
   /** Accessible name for the overview region. */
   label?: string;
+  /** The landing page: the wheel first when stacked (Kenna, 2026-12-04:
+   *  "stack the square first"), beside a narrower rail as tall as its own
+   *  content (Andy, 2026-12-30). */
+  mainFirst?: boolean;
 }
-const { label = 'Vital Signs overview' } = Astro.props;
+const { label = 'Vital Signs overview', mainFirst = false } = Astro.props;
 ---
-<section class="vshome" aria-label={label}>
-  <div class="vshome__rail"><slot name="rail" /></div>
+<section class:list={['vshome', mainFirst && 'vshome--mainfirst']} aria-label={label}>
+  {!mainFirst && <div class="vshome__rail"><slot name="rail" /></div>}
   <div class="vshome__main"><slot /></div>
+  {mainFirst && <div class="vshome__rail"><slot name="rail" /></div>}
 </section>
 
 <style>
@@ -30,9 +35,17 @@ const { label = 'Vital Signs overview' } = Astro.props;
   .vshome__main { grid-area: main; min-width: 0; }
   .vshome__rail { grid-area: rail; display: flex; flex-direction: column; gap: var(--spacing-600); min-width: 0; }
 
+  .vshome--mainfirst { grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--spacing-600); }
+
   @media (max-width: 960px) {
     /* Stacked, the summary leads (it is first in the DOM too, so reading and
        focus order match): the unrolled wheel is a long list of tiles. */
     .vshome { grid-template-columns: minmax(0, 1fr); grid-template-areas: "rail" "main"; gap: var(--spacing-600); }
+  }
+  @media (max-width: 1160px) {
+    /* Stacks sooner than the rail version: below this the wheel's column is
+       too narrow for its longest tile names. */
+    .vshome--mainfirst { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "rail"; }
+    .vshome--mainfirst .vshome__main { width: 100%; max-width: 45rem; margin-inline: auto; }
   }
 </style>

@@ -3,17 +3,17 @@
     "/prototypes/vital-signs/landing": [
       {
         "src": "/epic-shots/delta-1338/delta-912/vital-signs-landing-1.jpg",
-        "width": 1204,
-        "height": 1080,
+        "width": 852,
+        "height": 878,
         "marks": [
           {
             "n": 1,
-            "label": "Wheel with a slim text box below",
+            "label": "Wheel beside the text box",
             "badge": "start",
-            "x": 5.23,
-            "y": 8.26,
-            "w": 92.19,
-            "h": 88.89
+            "x": 7.39,
+            "y": 10.16,
+            "w": 88.97,
+            "h": 86.33
           }
         ]
       },
@@ -27,7 +27,7 @@
             "label": "Trend and target roll-up",
             "badge": "start",
             "x": 5.15,
-            "y": 14.59,
+            "y": 14.55,
             "w": 92.32,
             "h": 70.54
           }
@@ -43,7 +43,7 @@
             "label": "All Indicators with status filter",
             "badge": "start",
             "x": 5.23,
-            "y": 20.56,
+            "y": 20.55,
             "w": 92.19,
             "h": 77.22
           }
