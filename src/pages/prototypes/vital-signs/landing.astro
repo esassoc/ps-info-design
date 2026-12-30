@@ -20,12 +20,16 @@ import PsInfoVsFancyTree from '../../../components/psinfo/PsInfoVsFancyTree.astr
 import PsInfoAboutNarrative from '../../../components/psinfo/PsInfoAboutNarrative.astro';
 import PsInfoVsPartners from '../../../components/psinfo/PsInfoVsPartners.astro';
 import PsInfoEpicMark from '../../../components/psinfo/PsInfoEpicMark.astro';
-import { GOALS, VITAL_SIGNS_SITE } from '../../../data/pages/goals';
+import { VITAL_SIGNS_SITE } from '../../../data/pages/goals';
 import { ESPANOL_LINK, INTRO_PARAGRAPHS, ABOUT_THE_VITAL_SIGNS } from '../../../data/pages/vital-signs';
 import { VITAL_SIGNS_PARTNER_LOGOS } from '../../../data/pages/vital-signs-module';
 import { SHI_GOALS, SHI_MARKED_HREFS, SHI_REPORT_PANEL_HREFS } from '../../../data/pages/salmon-habitat-indicators';
+import { classifyGoals } from '../../../data/pages/vital-sign-classifications';
 
 const TREE_ID = 'tree-landing';
+// PSP's new trend and status set (DELTA-1221). The roll-up and the tree take
+// the same rows, so a count always equals the rows it filters to.
+const CLASSIFIED_GOALS = classifyGoals(SHI_GOALS);
 ---
 <!-- manifest:
   layout: PsInfoVsProdChrome (no trail) > stack(2xl) spine
@@ -55,11 +59,11 @@ const TREE_ID = 'tree-landing';
     <section class="stack" data-gap="lg" aria-labelledby="all-indicators">
       <PsInfoSectionTitle title="All Indicators" size="lg" id="all-indicators" />
       <PsInfoEpicMark story="DELTA-912" label="Trend and target roll-up">
-        <PsInfoVsRollup goals={GOALS} treeId={TREE_ID} variant="landing" />
+        <PsInfoVsRollup goals={CLASSIFIED_GOALS} treeId={TREE_ID} variant="landing" />
       </PsInfoEpicMark>
       <PsInfoEpicMark story="DELTA-912" label="All Indicators with status filter">
         <PsInfoVsFancyTree
-          goals={SHI_GOALS}
+          goals={CLASSIFIED_GOALS}
           colorCoded={false}
           expandedLevels={1}
           treeId={TREE_ID}

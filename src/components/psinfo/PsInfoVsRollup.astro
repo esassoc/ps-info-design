@@ -14,7 +14,10 @@
 // it with its count (esa-tooltip, "6 Getting Better"); hovering or focusing a
 // trend row shows the trend's definition (esa-popover in hover mode, also wired
 // to the row as aria-describedby). Group titles are h3 there, under the page's
-// All Indicators h2.
+// All Indicators h2. The landing variant uses PSP's new trend and status set
+// (DELTA-1221; vital-sign-classifications.ts): a value with no indicators is
+// left out, and swatches take the icons' shapes, round for trend, square for
+// status.
 //
 // Wiring: a document event `psinfo:vs-status` with detail
 // { treeId, key: 'progress' | 'target', value: string | null }. The roll-up
@@ -23,10 +26,12 @@
 //
 // bcn-lego-checked: no esa- toggle fits because esa-button-toggle and esa-chip-group are single-row segmented pills with no swatch or count, and selection here spans two groups and drives a tree elsewhere on the page; checked Beacon (no legend-filter pattern); psinfo-vs-rollup is the reusable home.
 import type { GoalDetail, ProgressLabel, TargetStatusLabel } from '../../data/pages/goals';
+import { TREND_SET, STATUS_SET, type ClassifiedGoal } from '../../data/pages/vital-sign-classifications';
 
 interface Props {
-  /** VSI data only: the roll-up counts Vital Sign Indicators, not SHI rows. */
-  goals: GoalDetail[];
+  /** The rail variant takes VSI data only. The landing variant takes the same
+   *  classified goals as its tree, so each count equals the rows it filters to. */
+  goals: (GoalDetail | ClassifiedGoal)[];
   /** id of the psinfo-vs-fancy-tree this roll-up filters. */
   treeId: string;
   /** 'rail' (a side rail, the earlier home pages) or 'landing' (full width: Trend left, Target Status right). */
@@ -36,21 +41,22 @@ const { goals, treeId, variant = 'rail' } = Astro.props;
 const landing = variant === 'landing';
 const Title = landing ? 'h3' : 'h2';
 
-// Trend definitions are placeholders: PSP sends new trend names and
-// definitions in January 2027 (Kenna, 2026-12-04).
-const PROGRESS: { label: ProgressLabel; color: string; definition: string }[] = [
-  { label: 'Getting Better', color: 'var(--ps-info-progress-better)', definition: 'Indicator values show a statistically significant change toward the desired condition over the reporting period.' },
-  { label: 'Mixed Results', color: 'var(--ps-info-progress-mixed)', definition: 'Some measures for this indicator are improving and others are declining, so no single direction holds.' },
-  { label: 'No Trend', color: 'var(--ps-info-progress-notrend)', definition: 'Indicator values show no statistically significant change over the reporting period.' },
-  { label: 'Getting Worse', color: 'var(--ps-info-progress-worse)', definition: 'Indicator values show a statistically significant change away from the desired condition over the reporting period.' },
-  { label: 'Limited Data', color: 'var(--ps-info-progress-limited)', definition: 'Too few data points have been collected to evaluate a trend for this indicator.' },
+interface Row { label: string; color: string; definition?: string }
+const PROGRESS: (Row & { label: ProgressLabel })[] = [
+  { label: 'Getting Better', color: 'var(--ps-info-progress-better)' },
+  { label: 'Mixed Results', color: 'var(--ps-info-progress-mixed)' },
+  { label: 'No Trend', color: 'var(--ps-info-progress-notrend)' },
+  { label: 'Getting Worse', color: 'var(--ps-info-progress-worse)' },
+  { label: 'Limited Data', color: 'var(--ps-info-progress-limited)' },
 ];
-const TARGET: { label: TargetStatusLabel; color: string; definition?: string }[] = [
+const TARGET: (Row & { label: TargetStatusLabel })[] = [
   { label: 'Near Or At Target', color: 'var(--ps-info-target-near)' },
   { label: 'Below Target', color: 'var(--ps-info-target-below)' },
 ];
+const trendRows: Row[] = landing ? TREND_SET : PROGRESS;
+const statusRows: Row[] = landing ? STATUS_SET.map(({ label, color }) => ({ label, color })) : TARGET;
 
-const indicators = goals.flatMap((g) => g.vitalSigns.flatMap((vs) => vs.indicators));
+const indicators = goals.flatMap((g) => g.vitalSigns.flatMap((vs): { progress: string; targetStatus?: string }[] => vs.indicators));
 const tally = (pick: (i: (typeof indicators)[number]) => string | undefined) => {
   const out: Record<string, number> = {};
   for (const i of indicators) {
@@ -62,16 +68,19 @@ const tally = (pick: (i: (typeof indicators)[number]) => string | undefined) => 
 const progressCounts = tally((i) => i.progress);
 const targetCounts = tally((i) => i.targetStatus);
 
+const withCounts = (rows: Row[], counts: Record<string, number>) =>
+  rows.map((r) => ({ ...r, count: counts[r.label] ?? 0 })).filter((r) => !landing || r.count > 0);
+
 const groups = [
   {
     key: 'progress',
     title: landing ? 'Indicator Trend' : 'Indicator Progress',
-    rows: PROGRESS.map((r) => ({ ...r, count: progressCounts[r.label] ?? 0, definition: landing ? r.definition : undefined })),
+    rows: withCounts(trendRows, progressCounts),
   },
   {
     key: 'target',
     title: 'Target Status',
-    rows: TARGET.map((r) => ({ ...r, count: targetCounts[r.label] ?? 0 })),
+    rows: withCounts(statusRows, targetCounts),
   },
 ];
 const headingId = (key: string) => `${treeId}-rollup-${key}`;
@@ -81,7 +90,7 @@ const defId = (key: string, label: string) => `${treeId}-def-${key}-${label}`.to
   {groups.map((g) => {
     const total = g.rows.reduce((n, r) => n + r.count, 0);
     return (
-      <section class="rollup__group" aria-labelledby={headingId(g.key)}>
+      <section class:list={['rollup__group', `rollup__group--${g.key}`]} aria-labelledby={headingId(g.key)}>
         <Title class="rollup__title" id={headingId(g.key)}>
           {g.title}
           <span class="rollup__total">{total} indicators</span>
@@ -261,6 +270,7 @@ const defId = (key: string, label: string) => `${treeId}-def-${key}-${label}`.to
   /* 1.25rem: two thirds bigger than the 0.75rem dot (Kenna asked 50 to 100%). */
   .rollup--landing .rollup__row { grid-template-columns: 1.25rem 1fr auto; }
   .rollup--landing .rollup__swatch { width: 1.25rem; height: 1.25rem; }
+  .rollup--landing .rollup__group--target .rollup__swatch { border-radius: 0; }
   .rollup__count {
     font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums;
     color: var(--ps-info-blue-800);

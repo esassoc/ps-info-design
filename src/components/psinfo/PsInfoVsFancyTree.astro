@@ -22,10 +22,11 @@ import { SHI_SEARCH_TERMS } from '../../data/shi-domain';
 import { withBase } from '../../lib/base';
 import { isExternalHref } from '../../lib/psinfoExternalLink';
 import type { GoalDetail, GoalVitalSign, ProgressLabel, TargetStatusLabel } from '../../data/pages/goals';
+import { TREND_SET, STATUS_SET, type ClassifiedGoal } from '../../data/pages/vital-sign-classifications';
 
 interface Props {
   /** Goal-rooted tree (GOAL > VITAL SIGN > INDICATOR). Omit when passing `vitalSigns`. */
-  goals?: GoalDetail[];
+  goals?: (GoalDetail | ClassifiedGoal)[];
   /** Vital-sign-rooted tree (VITAL SIGN > INDICATOR) — a detail page's own grid. */
   vitalSigns?: GoalVitalSign[];
   /** Frame color token, e.g. '--ps-info-goal-population'; defaults to brand navy. */
@@ -54,16 +55,19 @@ interface Props {
    *  live ViewAll table, the progress column named "Trend", the × an orange
    *  Clear Filters button that clears search and status filter both, and SHI
    *  marks that open their popover without navigating unless shiMarkHrefs
-   *  names a target (the landing page passes the report SHI fields). Pair with
+   *  names a target (the landing page passes the report SHI fields). It takes
+   *  classified goals: PSP's new trend and status set (DELTA-1221). Pair with
    *  colorCoded={false} so every link reads blue, as on the live table. */
   variant?: 'default' | 'landing';
 }
 const { goals = [], vitalSigns, frameHueVar, colorCoded = false, expandedLevels = 1, treeId = 'vstree', salmonMarked = [], shiMarkStory, shiMarkHrefs = {}, statusFilterable = false, downloadHref, variant = 'default' } = Astro.props;
 const landing = variant === 'landing';
 const progressHeading = landing ? 'Trend' : 'Indicator Progress';
+const trendLabels: string[] = landing ? TREND_SET.map((c) => c.label) : ['Getting Better', 'Mixed Results', 'No Trend', 'Getting Worse', 'Limited Data'];
+const statusLabels: string[] = landing ? STATUS_SET.map((c) => c.label) : ['Near Or At Target', 'Below Target'];
 const STATUS_PILLS: { key: 'progress' | 'target'; label: string; value: string }[] = [
-  ...(['Getting Better', 'Mixed Results', 'No Trend', 'Getting Worse', 'Limited Data'] as const).map((value) => ({ key: 'progress' as const, label: progressHeading, value })),
-  ...(['Near Or At Target', 'Below Target'] as const).map((value) => ({ key: 'target' as const, label: 'Target Status', value })),
+  ...trendLabels.map((value) => ({ key: 'progress' as const, label: progressHeading, value })),
+  ...statusLabels.map((value) => ({ key: 'target' as const, label: 'Target Status', value })),
 ];
 // Absolute URLs (the live PS Info indicator pages count as internal hosts,
 // not external) pass through; only site paths take the base.
@@ -85,6 +89,19 @@ const progressAlt = (p: ProgressLabel) =>
   `An image representing the progress of a Vital Sign. Display name of the progress: ${p}`;
 const targetAlt = (t: TargetStatusLabel) =>
   `An image representing the status of a Vital Sign. Display name of the status: ${t}`;
+
+// Goal-rooted rows: the icon and alt text for one value in one column. The
+// landing variant's alt names its column too, since Limited Data is both a
+// trend and a status. No src means the value has no icon yet.
+const iconFor = (key: 'progress' | 'target', value: string): { src?: string; alt: string } => {
+  if (landing) {
+    const src = (key === 'progress' ? TREND_SET : STATUS_SET).find((c) => c.label === value)?.icon;
+    return { src, alt: `${key === 'progress' ? progressHeading : 'Target Status'}: ${value}` };
+  }
+  return key === 'progress'
+    ? { src: `/photos/vital-signs/icons/${PROGRESS_ICON[value as ProgressLabel]}`, alt: progressAlt(value as ProgressLabel) }
+    : { src: `/photos/vital-signs/icons/${TARGET_ICON[value as TargetStatusLabel]}`, alt: targetAlt(value as TargetStatusLabel) };
+};
 
 // Salmon and Orcas have in-prototype detail pages (same mapping the goal pages use).
 const INTERNAL_VS: Record<string, string> = {
@@ -234,14 +251,17 @@ const searchText = (ind: { name: string; href: string }) =>
                         <a class="vstree__link vstree__link--ind" href={indHref(ind.href)} {...(isExternalHref(ind.href) ? { target: '_blank', rel: 'noopener' } : {})}>{ind.name}</a>
                         {salmonMarked.includes(ind.href) && <PsInfoShiMark epicStory={shiMarkStory} linked={!landing} reportHref={shiMarkHrefs[ind.href]} />}
                       </span>
-                      <span class="vstree__cell">
-                        <img src={withBase(`/photos/vital-signs/icons/${PROGRESS_ICON[ind.progress]}`)} alt={progressAlt(ind.progress)} width="64" height="64" loading="lazy" />
-                      </span>
-                      <span class="vstree__cell">
-                        {ind.targetStatus && (
-                          <img src={withBase(`/photos/vital-signs/icons/${TARGET_ICON[ind.targetStatus]}`)} alt={targetAlt(ind.targetStatus)} width="64" height="64" loading="lazy" />
-                        )}
-                      </span>
+                      {([['progress', ind.progress], ['target', ind.targetStatus]] as const).map(([key, value]) => {
+                        const icon = value ? iconFor(key, value) : undefined;
+                        return (
+                          <span class="vstree__cell">
+                            {icon?.src && <img src={withBase(icon.src)} alt={icon.alt} width="64" height="64" loading="lazy" />}
+                            {icon && !icon.src && (
+                              <span class="vstree__noicon">{value}<span class="vstree__noicon-note">Icon pending</span></span>
+                            )}
+                          </span>
+                        );
+                      })}
                     </div>
                   </li>
                 ))}
@@ -523,6 +543,16 @@ const searchText = (ind: { name: string; href: string }) =>
   }
   .vstree--landing .vstree__row { padding-block: var(--spacing-100); gap: var(--spacing-200); }
   .vstree--landing .vstree__toggle { width: 24px; height: 24px; }
+
+  /* A value whose icon has not arrived: its name, marked as a gap. */
+  .vstree__noicon {
+    display: flex; flex-direction: column; align-items: center;
+    padding: var(--spacing-100);
+    border: 1px dashed var(--color-border-strong); border-radius: var(--radius-100);
+    font-size: var(--ps-info-text-meta); line-height: var(--line-height-tight);
+    color: var(--color-text-secondary); text-align: center;
+  }
+  .vstree__noicon-note { font-style: italic; }
 
   @media (max-width: 720px) {
     .vstree__head { grid-template-columns: 1fr 72px 72px; }
