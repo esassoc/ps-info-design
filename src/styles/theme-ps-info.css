@@ -93,6 +93,13 @@
   --ps-info-progress-limited: #888888;
   --ps-info-target-near:      #61bb46;
   --ps-info-target-below:     #c84c32;
+  /* PSP's new trend and status set (DELTA-1221), sampled from the ArcGIS icons
+     (/photos/vital-signs/icons/2027/*.png). PSP gives several values one color. */
+  --ps-info-class-green:      #00d44e;
+  --ps-info-class-purple:     #8800a6;
+  --ps-info-class-yellow:     #ffdd13;
+  --ps-info-class-red:        #d2232a;
+  --ps-info-class-gray:       #b6b6b8;
 
   /* Neutral value-layered app chrome (design-principles house-chrome rule):
      main < rail < bar by LIGHTNESS — a blue whisper (~2–4%), never a saturated fill. */
